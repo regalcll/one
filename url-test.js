@@ -1,10 +1,3 @@
-// 参考 Verge Rev 示例 Script 配置
-//
-// Clash Verge Rev (Version ≥ 17.2) & Mihomo-Party (Version ≥ 1.5.10)
-//
-// 最后更新时间: 2026-07-10 00:00
-
-
 // 规则集通用配置
 const ruleProviderCommon = {
   "type": "http",
@@ -15,8 +8,7 @@ const ruleProviderCommon = {
 // 策略组通用配置
 const groupBaseOption = {
   "interval": 300,
-  "url": "http://1.1.1.1/generate_204",
-  "max-failed-times": 3,
+  "url": "http://1.1.1.1/generate_204"
 };
 
 // 程序入口
@@ -29,47 +21,62 @@ function main(config) {
   }
 
   // 覆盖通用配置
-  config["mixed-port"] = "7890";
+  config["mixed-port"] = 7893;
   config["tcp-concurrent"] = true;
   config["allow-lan"] = true;
   config["ipv6"] = false;
   config["log-level"] = "info";
-  config["unified-delay"] = "true";
+  config["unified-delay"] = true;
+
+  // 覆盖 profile 配置
+  config["profile"] = {
+    "store-selected": true,
+    "store-fake-ip": false
+  };
 
   // 覆盖 dns 配置
   config["dns"] = {
     "enable": true,
-    "listen": "0.0.0.0:1053",
+    "listen": ":1053",
     "ipv6": false,
     "enhanced-mode": "fake-ip",
     "fake-ip-range": "198.18.0.1/16",
     "fake-ip-filter": ['+.lan', '*', '+.local', '+.cmpassport.com', 'id6.me', 'open.e.189.cn', 'mdn.open.wo.cn', 'opencloud.wostore.cn', 'auth.wosms.cn', '+.10099.com.cn', '+.msftconnecttest.com', '+.msftncsi.com', 'lancache.steamcontent.com'],
-    "nameserver": ["223.5.5.5", "119.29.29.29"]
+    "cache-algorithm": "arc",
+    "default-nameserver": ["223.5.5.5", "119.29.29.29"],
+    "nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"],
+    "proxy-server-nameserver": ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"]
+  };
+
+  // 覆盖 hosts 配置, 固定 DoH 服务器域名解析, 避免回环
+  config["hosts"] = {
+    "dns.alidns.com": ["223.5.5.5", "223.6.6.6"],
+    "doh.pub": ["1.12.12.21", "120.53.53.53"]
   };
 
   // 覆盖 geodata 配置
-  config["geodata-mode"] = true;
+  config["geodata-mode"] = false;
+  config["geo-auto-update"] = true;
+  config["geo-update-interval"] = 24;
   config["geox-url"] = {
-    "geoip": "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/geoip.dat",
-    "geosite": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@releases/download/latest/geosite.dat",
-    "mmdb": "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/Country.mmdb",
-    "asn": "https://cdn.jsdelivr.net/gh/Loyalsoldier/geoip@release/GeoLite2-ASN.mmdb"
+    "mmdb": "https://fastly.jsdelivr.net/gh/Loyalsoldier/geoip@release/Country-without-asn.mmdb"
   };
 
   // 覆盖 sniffer 配置
   config["sniffer"] = {
     "enable": true,
-    "parse-pure-ip": true,
+    "force-dns-mapping": true, // 对 redir-host/TUN 流量强制嗅探
+    "parse-pure-ip": true, // 对无域名流量的纯 IP 连接强制嗅探
     "sniff": {
-      "TLS": {
-        "ports": ["443", "8443"]
-      },
       "HTTP": {
-        "ports": ["80", "8080-8880"],
+        "ports": [80],
         "override-destination": true
       },
+      "TLS": {
+        "ports": [443, 8443]
+      },
       "QUIC": {
-        "ports": ["443", "8443"]
+        "ports": [443, 8443]
       }
     }
   };
@@ -77,8 +84,11 @@ function main(config) {
   // 覆盖 tun 配置
   config["tun"] = {
     "enable": true,
-    "stack": "mixed",
-    "dns-hijack": ["any:53"]
+    "stack": "mips",
+    "dns-hijack": ["any:53"],
+    "auto-route": true, // 配置路由表
+    "auto-detect-interface": true, // 自动识别出口网卡
+    "strict-route": false
   };
 
   // 覆盖策略组
@@ -87,28 +97,43 @@ function main(config) {
       ...groupBaseOption,
       "name": "Proxy",
       "type": "select",
-      "proxies": ["HongKong", "Singapore", "Japan", "TaiWan"]
+      "proxies": ["HongKong", "Singapore", "Taiwan", "DIRECT"],
+      "include-all": true,
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
     },
     {
       ...groupBaseOption,
-      "name": "Chat",
+      "name": "Telegram",
       "type": "select",
-      "proxies": ["HongKong", "Singapore", "Japan", "TaiWan"]
+      "proxies": ["HongKong", "Singapore", "Taiwan", "DIRECT"],
+      "include-all": true,
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"
     },
     {
       ...groupBaseOption,
       "name": "Crypto",
       "type": "select",
-      "proxies": ["HongKong", "Singapore", "Japan", "TaiWan"]
+      "proxies": ["HongKong", "Singapore", "Taiwan", "DIRECT"],
+      "include-all": true,
+      "icon": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/128/icon/btc.png"
     },
-    // 地区分组
+    {
+      ...groupBaseOption,
+      "name": "Emby",
+      "type": "select",
+      "proxies": ["HongKong", "Singapore", "Taiwan", "DIRECT"],
+      "include-all": true,
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Emby.png"
+    },
+    // 地区分组（filter 使用单引号语义，JS 中 "\\b" 传输字面量 \b 给 mihomo 正则）
     {
       ...groupBaseOption,
       "name": "HongKong",
       "type": "url-test",
       "tolerance": 0,
       "include-all": true,
-      "filter": "(?i)🇭🇰|香港|(\b(HK|Hong)\b)"
+      "filter": "(?i)🇭🇰|香港|(\\b(HK|Hong)\\b)",
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
     },
     {
       ...groupBaseOption,
@@ -116,24 +141,18 @@ function main(config) {
       "type": "url-test",
       "tolerance": 0,
       "include-all": true,
-      "filter": "(🇸🇬)|(新)|(Singapore)|(SG)"
+      "filter": "(?i)🇸🇬|新加坡|狮|(\\b(SG|Singapore)\\b)",
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
     },
     {
       ...groupBaseOption,
-      "name": "Japan",
+      "name": "Taiwan",
       "type": "url-test",
       "tolerance": 0,
       "include-all": true,
-      "filter": "(?i)🇯🇵|日本|东京|(\b(JP|Japan)\b)"
-    },
-    {
-      ...groupBaseOption,
-      "name": "TaiWan",
-      "type": "url-test",
-      "tolerance": 0,
-      "include-all": true,
-      "filter": "(🇨🇳)|(台)|(Tai)|(TW)"
-    } 
+      "filter": "(?i)🇨🇳|🇹🇼|台湾|(\\b(TW|Tai|Taiwan)\\b)",
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png"
+    }
   ];
 
   // 覆盖规则集
@@ -141,36 +160,47 @@ function main(config) {
     "Lan": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@refs/heads/X/mihomo/Rules/Lan.list"
-    },
-    "Crypto": {
-      ...ruleProviderCommon,
-      "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@refs/heads/X/mihomo/Rules/Crypto.list"
-    },
-    "Crypto1": {
-      ...ruleProviderCommon,
-      "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@refs/heads/master/rule/Clash/Crypto/Crypto.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Lan.list"
     },
     "Telegram": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@refs/heads/X/mihomo/Rules/Telegram.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Telegram.list"
+    },
+    "Emby1": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Emby.list"
+    },
+    "Emby2": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://cdn.jsdelivr.net/gh/regalcll/one@refs/heads/master/Emby.list"
+    },
+    "Crypto1": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@refs/heads/X/mihomo/Rules/Crypto.list"
+    },
+    "Crypto2": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@refs/heads/master/rule/Clash/Crypto/Crypto.list"
     }
   };
 
   // 覆盖规则
   config["rules"] = [
-    "DOMAIN-SUFFIX,wenjian.de,DIRECT",
-    "RULE-SET,Telegram,Chat",
-    "RULE-SET,Crypto,Crypto",
-    "RULE-SET,Crypto1,Crypto",
     "RULE-SET,Lan,DIRECT",
+    "RULE-SET,Telegram,Telegram",
+    "RULE-SET,Emby1,Emby",
+    "RULE-SET,Emby2,Emby",
+    "RULE-SET,Crypto1,Crypto",
+    "RULE-SET,Crypto2,Crypto",
     "GEOIP,CN,DIRECT",
     "MATCH,Proxy"
   ];
 
   // 返回修改后的配置
   return config;
-} 
+}
