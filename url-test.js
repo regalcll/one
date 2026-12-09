@@ -151,7 +151,7 @@ function main(config) {
       "tolerance": 0,
       "include-all": true,
       "filter": "(?i)🇨🇳|🇹🇼|台湾|(\\b(TW|Tai|Taiwan)\\b)",
-      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/China.png"
+      "icon": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
     }
   ];
 
@@ -160,17 +160,17 @@ function main(config) {
     "Direct": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Direct.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Direct.list"
     },
     "Lan": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Lan.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Lan.list"
     },
     "Reject": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Reject.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Reject.list"
     },
     "Telegram": {
       ...ruleProviderCommon,
@@ -195,7 +195,7 @@ function main(config) {
     "Proxy": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Proxy.list"
+      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Proxy.list"
     }
   };
 
