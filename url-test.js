@@ -119,7 +119,7 @@ function main(config) {
     },
     {
       ...groupBaseOption,
-      "name": "Emby",
+      "name": "LongEmby",
       "type": "select",
       "proxies": ["HongKong", "Singapore", "Taiwan", "DIRECT"],
       "include-all": true,
@@ -205,7 +205,7 @@ function main(config) {
     "RULE-SET,Direct,DIRECT",
     "RULE-SET,Reject,REJECT",
     "RULE-SET,Telegram,Telegram",
-    "RULE-SET,Emby,Emby",
+    "RULE-SET,Emby,LongEmby",
     "RULE-SET,Crypto1,Crypto",
     "RULE-SET,Crypto2,Crypto",
     "RULE-SET,Proxy,Proxy",
