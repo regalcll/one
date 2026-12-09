@@ -157,22 +157,27 @@ function main(config) {
 
   // 覆盖规则集
   config["rule-providers"] = {
+    "Direct": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Direct.list"
+    },
     "Lan": {
       ...ruleProviderCommon,
       "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Lan.list"
+      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Lan.list"
+    },
+    "Reject": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Reject.list"
     },
     "Telegram": {
       ...ruleProviderCommon,
       "behavior": "classical",
       "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Telegram.list"
     },
-    "Emby1": {
-      ...ruleProviderCommon,
-      "behavior": "classical",
-      "url": "https://cdn.jsdelivr.net/gh/Repcz/Tool@X/mihomo/Rules/Emby.list"
-    },
-    "Emby2": {
+    "Emby": {
       ...ruleProviderCommon,
       "behavior": "classical",
       "url": "https://cdn.jsdelivr.net/gh/regalcll/one@refs/heads/master/Emby.list"
@@ -186,17 +191,24 @@ function main(config) {
       ...ruleProviderCommon,
       "behavior": "classical",
       "url": "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@refs/heads/master/rule/Clash/Crypto/Crypto.list"
+    },
+    "Proxy": {
+      ...ruleProviderCommon,
+      "behavior": "classical",
+      "url": "https://github.com/Repcz/Tool/raw/X/mihomo/Rules/Proxy.list"
     }
   };
 
   // 覆盖规则
   config["rules"] = [
     "RULE-SET,Lan,DIRECT",
+    "RULE-SET,Direct,DIRECT",
+    "RULE-SET,Reject,REJECT",
     "RULE-SET,Telegram,Telegram",
-    "RULE-SET,Emby1,Emby",
-    "RULE-SET,Emby2,Emby",
+    "RULE-SET,Emby,Emby",
     "RULE-SET,Crypto1,Crypto",
     "RULE-SET,Crypto2,Crypto",
+    "RULE-SET,Proxy,Proxy",
     "GEOIP,CN,DIRECT",
     "MATCH,Proxy"
   ];
